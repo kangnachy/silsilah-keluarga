@@ -1,0 +1,216 @@
+
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Dashboard Admin - Silsilah Keluarga</title>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #f4f0e6;
+      color: #263b2e;
+    }
+
+    header {
+      background: #234b35;
+      color: white;
+      padding: 22px 6%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 15px;
+      flex-wrap: wrap;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 21px;
+    }
+
+    main {
+      max-width: 1000px;
+      margin: 35px auto;
+      padding: 0 20px;
+    }
+
+    .welcome {
+      background: #fffdf8;
+      padding: 28px;
+      border-radius: 14px;
+      box-shadow: 0 5px 20px rgba(0,0,0,.05);
+    }
+
+    .welcome h2 {
+      margin-top: 0;
+      color: #28563c;
+    }
+
+    .info {
+      margin-top: 22px;
+      padding: 18px;
+      background: #f4f0e6;
+      border-radius: 10px;
+      line-height: 1.8;
+    }
+
+    .actions {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 16px;
+      margin-top: 24px;
+    }
+
+    .action-card {
+      background: #fffdf8;
+      padding: 22px;
+      border-radius: 12px;
+      border: 1px solid #e5dfd1;
+    }
+
+    .action-card h3 {
+      margin-top: 0;
+      color: #28563c;
+    }
+
+    button {
+      padding: 11px 18px;
+      border: none;
+      border-radius: 8px;
+      background: #b88b45;
+      color: white;
+      font-weight: bold;
+      cursor: pointer;
+    }
+
+    #logoutButton {
+      background: #b88b45;
+    }
+
+    #message {
+      margin-top: 20px;
+      color: #a12b2b;
+      line-height: 1.5;
+    }
+
+    a {
+      color: #28563c;
+    }
+  </style>
+</head>
+
+<body>
+
+  <header>
+    <h1>Dashboard Administrator</h1>
+    <button id="logoutButton">Keluar</button>
+  </header>
+
+  <main>
+    <section class="welcome">
+      <h2>Selamat Datang!</h2>
+      <p>Anda berada di halaman pengelolaan Silsilah Keluarga Besar.</p>
+
+      <div class="info">
+        <div>Email: <strong id="adminEmail">Memeriksa...</strong></div>
+        <div>Hak akses: <strong id="adminRole">Memeriksa...</strong></div>
+      </div>
+
+      <p id="message"></p>
+    </section>
+
+    <section class="actions">
+      <div class="action-card">
+        <h3>Data Anggota</h3>
+        <p>Pengelolaan informasi anggota keluarga.</p>
+        <small>Segera tersedia</small>
+      </div>
+
+      <div class="action-card">
+        <h3>Hubungan Keluarga</h3>
+        <p>Pengelolaan pasangan dan keturunan.</p>
+        <small>Segera tersedia</small>
+      </div>
+
+      <div class="action-card">
+        <h3>Foto Anggota</h3>
+        <p>Pengelolaan dokumentasi foto keluarga.</p>
+        <small>Segera tersedia</small>
+      </div>
+
+      <div class="action-card">
+        <h3>Administrator</h3>
+        <p>Pengelolaan akun pengurus website.</p>
+        <small>Segera tersedia</small>
+      </div>
+    </section>
+
+    <p style="margin-top:30px">
+      <a href="index.html">← Kembali ke Beranda</a>
+    </p>
+  </main>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <script>
+    const SUPABASE_URL = "https://evwnlmpxwkpksqxjsgpn.supabase.co";
+
+    // Gunakan Publishable Key yang sama dengan admin.html.
+    const SUPABASE_ANON_KEY = "sb_publishable_9JIaxDFOE_TQrIE5vWuvYg_vg_O5Zd2";
+
+    const supabaseClient = window.supabase.createClient(
+      SUPABASE_URL,
+      SUPABASE_ANON_KEY
+    );
+
+    async function checkAdmin() {
+      const message = document.getElementById("message");
+
+      const { data: sessionData, error: sessionError } =
+        await supabaseClient.auth.getSession();
+
+      if (sessionError || !sessionData.session) {
+        window.location.href = "admin.html";
+        return;
+      }
+
+      const user = sessionData.session.user;
+
+      document.getElementById("adminEmail").textContent = user.email;
+
+      const { data: admin, error } = await supabaseClient
+        .from("family_admins")
+        .select("role")
+        .eq("user_id", user.id)
+        .maybeSingle();
+
+      if (error || !admin) {
+        await supabaseClient.auth.signOut();
+        message.textContent = "Akses ditolak. Akun bukan administrator.";
+        window.location.href = "admin.html";
+        return;
+      }
+
+      document.getElementById("adminRole").textContent =
+        admin.role === "super_admin" ? "Super Admin" : "Admin";
+    }
+
+    document.getElementById("logoutButton").addEventListener(
+      "click",
+      async function() {
+        await supabaseClient.auth.signOut();
+        window.location.href = "admin.html";
+      }
+    );
+
+    checkAdmin();
+  </script>
+
+</body>
+</html>
