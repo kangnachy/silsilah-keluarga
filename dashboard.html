@@ -361,11 +361,25 @@ data.forEach((member, index) => {
     member.death_date || "-"
   ];
 
-  values.forEach(value => {
-    const td = document.createElement("td");
+  
+values.forEach((value, index) => {
+  const td = document.createElement("td");
+
+  if (index === 0) {
+    const link = document.createElement("a");
+    link.href = "profile.html?id=" + encodeURIComponent(member.id);
+    link.textContent = value;
+    link.style.color = "#173c2d";
+    link.style.fontWeight = "bold";
+    link.style.textDecoration = "none";
+    td.appendChild(link);
+  } else {
     td.textContent = value;
-    tr.appendChild(td);
-  });
+  }
+
+  tr.appendChild(td);
+});
+
 
   // Tombol edit dan hapus
   
