@@ -7,9 +7,7 @@
   <title>Dashboard Admin - Silsilah Keluarga</title>
 
   <style>
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -29,58 +27,64 @@
       flex-wrap: wrap;
     }
 
-    header h1 {
-      margin: 0;
-      font-size: 21px;
-    }
+    header h1 { margin: 0; font-size: 21px; }
 
     main {
-      max-width: 1000px;
-      margin: 35px auto;
+      max-width: 1100px;
+      margin: 30px auto;
       padding: 0 20px;
     }
 
-    .welcome {
+    .panel {
       background: #fffdf8;
-      padding: 28px;
+      padding: 25px;
       border-radius: 14px;
       box-shadow: 0 5px 20px rgba(0,0,0,.05);
+      margin-bottom: 22px;
     }
 
-    .welcome h2 {
-      margin-top: 0;
-      color: #28563c;
-    }
+    h2, h3 { color: #28563c; }
+    h2 { margin-top: 0; }
 
     .info {
-      margin-top: 22px;
-      padding: 18px;
+      padding: 15px;
       background: #f4f0e6;
       border-radius: 10px;
       line-height: 1.8;
+      margin-bottom: 22px;
     }
 
-    .actions {
+    .form-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
-      gap: 16px;
-      margin-top: 24px;
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      gap: 15px;
     }
 
-    .action-card {
-      background: #fffdf8;
-      padding: 22px;
-      border-radius: 12px;
-      border: 1px solid #e5dfd1;
+    .field { margin-bottom: 14px; }
+    .field.full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      margin-bottom: 6px;
+      font-weight: bold;
     }
 
-    .action-card h3 {
-      margin-top: 0;
-      color: #28563c;
+    input, select, textarea {
+      width: 100%;
+      padding: 11px;
+      border: 1px solid #d8d1c3;
+      border-radius: 7px;
+      font: inherit;
+      background: white;
+    }
+
+    textarea {
+      min-height: 100px;
+      resize: vertical;
     }
 
     button {
-      padding: 11px 18px;
+      padding: 11px 17px;
       border: none;
       border-radius: 8px;
       background: #b88b45;
@@ -89,128 +93,382 @@
       cursor: pointer;
     }
 
-    #logoutButton {
-      background: #b88b45;
+    button:disabled {
+      opacity: .6;
+      cursor: not-allowed;
     }
+
+    .secondary { background: #64766a; }
+    .danger { background: #a43d35; }
+    .small-button { padding: 7px 10px; margin: 2px; }
 
     #message {
-      margin-top: 20px;
-      color: #a12b2b;
+      margin-top: 15px;
       line-height: 1.5;
+      white-space: pre-wrap;
     }
 
-    a {
-      color: #28563c;
+    .success { color: #28563c; }
+    .error { color: #a12b2b; }
+
+    .table-wrap { overflow-x: auto; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      min-width: 650px;
+    }
+
+    th, td {
+      padding: 12px;
+      border-bottom: 1px solid #e5dfd1;
+      text-align: left;
+      vertical-align: top;
+    }
+
+    th { background: #f4f0e6; }
+
+    .count {
+      color: #64766a;
+      margin-top: -8px;
+      margin-bottom: 18px;
+    }
+
+    a { color: #28563c; }
+
+    @media (max-width: 650px) {
+      .form-grid { grid-template-columns: 1fr; }
+      .field.full { grid-column: auto; }
+      .panel { padding: 18px; }
     }
   </style>
 </head>
 
 <body>
 
-  <header>
-    <h1>Dashboard Administrator</h1>
-    <button id="logoutButton">Keluar</button>
-  </header>
+<header>
+  <h1>Dashboard Administrator</h1>
+  <button id="logoutButton">Keluar</button>
+</header>
 
-  <main>
-    <section class="welcome">
-      <h2>Selamat Datang!</h2>
-      <p>Anda berada di halaman pengelolaan Silsilah Keluarga Besar.</p>
+<main>
 
-      <div class="info">
-        <div>Email: <strong id="adminEmail">Memeriksa...</strong></div>
-        <div>Hak akses: <strong id="adminRole">Memeriksa...</strong></div>
+  <section class="panel">
+    <h2>Selamat Datang!</h2>
+    <p>Halaman pengelolaan Silsilah Keluarga Besar.</p>
+
+    <div class="info">
+      <div>Email: <strong id="adminEmail">Memeriksa...</strong></div>
+      <div>Hak akses: <strong id="adminRole">Memeriksa...</strong></div>
+    </div>
+
+    <p id="message"></p>
+  </section>
+
+  <section class="panel">
+    <h2 id="formTitle">Tambah Anggota Keluarga</h2>
+
+    <form id="memberForm">
+      <div class="form-grid">
+
+        <div class="field full">
+          <label for="fullName">Nama Lengkap *</label>
+          <input id="fullName" type="text" required
+                 placeholder="Masukkan nama lengkap">
+        </div>
+
+        <div class="field">
+          <label for="gender">Jenis Kelamin *</label>
+          <select id="gender" required>
+            <option value="">Pilih jenis kelamin</option>
+            <option value="Laki-laki">Laki-laki</option>
+            <option value="Perempuan">Perempuan</option>
+          </select>
+        </div>
+
+        <div class="field">
+          <label for="birthDate">Tanggal Lahir</label>
+          <input id="birthDate" type="date">
+        </div>
+
+        <div class="field">
+          <label for="deathDate">Tanggal Wafat</label>
+          <input id="deathDate" type="date">
+        </div>
+
+        <div class="field full">
+          <label for="biography">Biografi / Keterangan</label>
+          <textarea id="biography"
+                    placeholder="Tuliskan keterangan singkat anggota keluarga (opsional)"></textarea>
+        </div>
+
       </div>
 
-      <p id="message"></p>
-    </section>
+      <button type="submit" id="saveButton">Simpan Anggota</button>
+      <button type="button" class="secondary" id="cancelButton"
+              style="display:none">Batal Edit</button>
+    </form>
+  </section>
 
-    <section class="actions">
-      <div class="action-card">
-        <h3>Data Anggota</h3>
-        <p>Pengelolaan informasi anggota keluarga.</p>
-        <small>Segera tersedia</small>
-      </div>
+  <section class="panel">
+    <h2>Data Anggota Keluarga</h2>
+    <p class="count">Jumlah anggota: <strong id="memberCount">0</strong></p>
 
-      <div class="action-card">
-        <h3>Hubungan Keluarga</h3>
-        <p>Pengelolaan pasangan dan keturunan.</p>
-        <small>Segera tersedia</small>
-      </div>
+    <div class="table-wrap">
+      <table>
+        <thead>
+          <tr>
+            <th>No.</th>
+            <th>Nama Lengkap</th>
+            <th>Jenis Kelamin</th>
+            <th>Tanggal Lahir</th>
+            <th>Tanggal Wafat</th>
+            <th>Aksi</th>
+          </tr>
+        </thead>
+        <tbody id="memberList">
+          <tr><td colspan="6">Memuat data...</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
 
-      <div class="action-card">
-        <h3>Foto Anggota</h3>
-        <p>Pengelolaan dokumentasi foto keluarga.</p>
-        <small>Segera tersedia</small>
-      </div>
+  <p><a href="index.html">← Kembali ke Beranda</a></p>
 
-      <div class="action-card">
-        <h3>Administrator</h3>
-        <p>Pengelolaan akun pengurus website.</p>
-        <small>Segera tersedia</small>
-      </div>
-    </section>
+</main>
 
-    <p style="margin-top:30px">
-      <a href="index.html">← Kembali ke Beranda</a>
-    </p>
-  </main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
 
-  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<script>
+  const SUPABASE_URL = "https://evwnlmpxwkpksqxjsgpn.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_9JIaxDFOE_TQrIE5vWuvYg_vg_O5Zd2";
 
-  <script>
-    const SUPABASE_URL = "https://evwnlmpxwkpksqxjsgpn.supabase.co";
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
 
-    // Gunakan Publishable Key yang sama dengan admin.html.
-    const SUPABASE_ANON_KEY = "sb_publishable_9JIaxDFOE_TQrIE5vWuvYg_vg_O5Zd2";
+  let editingId = null;
 
-    const supabaseClient = window.supabase.createClient(
-      SUPABASE_URL,
-      SUPABASE_ANON_KEY
-    );
+  const message = document.getElementById("message");
+  const memberList = document.getElementById("memberList");
+  const memberForm = document.getElementById("memberForm");
 
-    async function checkAdmin() {
-      const message = document.getElementById("message");
+  function showMessage(text, type = "error") {
+    message.textContent = text;
+    message.className = type;
+  }
 
-      const { data: sessionData, error: sessionError } =
-        await supabaseClient.auth.getSession();
+  async function checkAdmin() {
+    const { data: sessionData, error: sessionError } =
+      await supabaseClient.auth.getSession();
 
-      if (sessionError || !sessionData.session) {
-        window.location.href = "admin.html";
-        return;
-      }
-
-      const user = sessionData.session.user;
-
-      document.getElementById("adminEmail").textContent = user.email;
-
-      const { data: admin, error } = await supabaseClient
-        .from("family_admins")
-        .select("role")
-        .eq("user_id", user.id)
-        .maybeSingle();
-
-      if (error || !admin) {
-        await supabaseClient.auth.signOut();
-        message.textContent = "Akses ditolak. Akun bukan administrator.";
-        window.location.href = "admin.html";
-        return;
-      }
-
-      document.getElementById("adminRole").textContent =
-        admin.role === "super_admin" ? "Super Admin" : "Admin";
+    if (sessionError || !sessionData.session) {
+      window.location.href = "admin.html";
+      return false;
     }
 
-    document.getElementById("logoutButton").addEventListener(
-      "click",
-      async function() {
-        await supabaseClient.auth.signOut();
-        window.location.href = "admin.html";
-      }
+    const user = sessionData.session.user;
+    document.getElementById("adminEmail").textContent = user.email;
+
+    const { data: admin, error } = await supabaseClient
+      .from("family_admins")
+      .select("role")
+      .eq("user_id", user.id)
+      .maybeSingle();
+
+    if (error || !admin) {
+      await supabaseClient.auth.signOut();
+      window.location.href = "admin.html";
+      return false;
+    }
+
+    document.getElementById("adminRole").textContent =
+      admin.role === "super_admin" ? "Super Admin" : "Admin";
+
+    return true;
+  }
+
+  async function loadMembers() {
+    memberList.innerHTML =
+      '<tr><td colspan="6">Memuat data...</td></tr>';
+
+    const { data, error } = await supabaseClient
+      .from("family_members")
+      .select("*")
+      .order("created_at", { ascending: false });
+
+    if (error) {
+      memberList.innerHTML =
+        '<tr><td colspan="6">Gagal memuat data.</td></tr>';
+      showMessage("Gagal memuat anggota: " + error.message);
+      return;
+    }
+
+    document.getElementById("memberCount").textContent = data.length;
+
+    if (data.length === 0) {
+      memberList.innerHTML =
+        '<tr><td colspan="6">Belum ada anggota keluarga.</td></tr>';
+      return;
+    }
+
+    memberList.innerHTML = "";
+
+    data.forEach((member, index) => {
+      const tr = document.createElement("tr");
+
+      const values = [
+        index + 1,
+        member.full_name || "-",
+        member.gender || "-",
+        member.birth_date || "-",
+        member.death_date || "-"
+      ];
+
+      values.forEach(value => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        tr.appendChild(td);
+      });
+
+      const actionCell = document.createElement("td");
+
+      const editButton = document.createElement("button");
+      editButton.textContent = "Edit";
+      editButton.className = "small-button";
+      editButton.addEventListener("click", () => editMember(member));
+
+      const deleteButton = document.createElement("button");
+      deleteButton.textContent = "Hapus";
+      deleteButton.className = "danger small-button";
+      deleteButton.addEventListener("click", () => deleteMember(member));
+
+      actionCell.append(editButton, deleteButton);
+      tr.appendChild(actionCell);
+      memberList.appendChild(tr);
+    });
+  }
+
+  memberForm.addEventListener("submit", async function(event) {
+    event.preventDefault();
+
+    const saveButton = document.getElementById("saveButton");
+    saveButton.disabled = true;
+
+    const memberData = {
+      full_name: document.getElementById("fullName").value.trim(),
+      gender: document.getElementById("gender").value,
+      birth_date: document.getElementById("birthDate").value || null,
+      death_date: document.getElementById("deathDate").value || null,
+      biography: document.getElementById("biography").value.trim() || null,
+      updated_at: new Date().toISOString()
+    };
+
+    if (!memberData.full_name || !memberData.gender) {
+      showMessage("Nama lengkap dan jenis kelamin wajib diisi.");
+      saveButton.disabled = false;
+      return;
+    }
+
+    let result;
+
+    if (editingId) {
+      result = await supabaseClient
+        .from("family_members")
+        .update(memberData)
+        .eq("id", editingId);
+    } else {
+      result = await supabaseClient
+        .from("family_members")
+        .insert([memberData]);
+    }
+
+    saveButton.disabled = false;
+
+    if (result.error) {
+      showMessage("Gagal menyimpan data: " + result.error.message);
+      return;
+    }
+
+    showMessage(
+      editingId ? "Data anggota berhasil diperbarui." :
+      "Anggota keluarga berhasil ditambahkan.",
+      "success"
     );
 
-    checkAdmin();
-  </script>
+    resetForm();
+    await loadMembers();
+  });
+
+  function editMember(member) {
+    editingId = member.id;
+
+    document.getElementById("fullName").value = member.full_name || "";
+    document.getElementById("gender").value = member.gender || "";
+    document.getElementById("birthDate").value = member.birth_date || "";
+    document.getElementById("deathDate").value = member.death_date || "";
+    document.getElementById("biography").value = member.biography || "";
+
+    document.getElementById("formTitle").textContent = "Edit Anggota Keluarga";
+    document.getElementById("saveButton").textContent = "Simpan Perubahan";
+    document.getElementById("cancelButton").style.display = "inline-block";
+
+    window.scrollTo({ top: 0, behavior: "smooth" });
+  }
+
+  async function deleteMember(member) {
+    const confirmed = confirm(
+      'Yakin ingin menghapus anggota "' + member.full_name + '"?'
+    );
+
+    if (!confirmed) return;
+
+    const { error } = await supabaseClient
+      .from("family_members")
+      .delete()
+      .eq("id", member.id);
+
+    if (error) {
+      showMessage("Gagal menghapus data: " + error.message);
+      return;
+    }
+
+    showMessage("Data anggota berhasil dihapus.", "success");
+    await loadMembers();
+  }
+
+  function resetForm() {
+    memberForm.reset();
+    editingId = null;
+
+    document.getElementById("formTitle").textContent =
+      "Tambah Anggota Keluarga";
+
+    document.getElementById("saveButton").textContent =
+      "Simpan Anggota";
+
+    document.getElementById("cancelButton").style.display = "none";
+  }
+
+  document.getElementById("cancelButton").addEventListener(
+    "click", resetForm
+  );
+
+  document.getElementById("logoutButton").addEventListener(
+    "click", async function() {
+      await supabaseClient.auth.signOut();
+      window.location.href = "admin.html";
+    }
+  );
+
+  async function startDashboard() {
+    const allowed = await checkAdmin();
+    if (allowed) await loadMembers();
+  }
+
+  startDashboard();
+</script>
 
 </body>
 </html>
