@@ -1,1 +1,264 @@
 
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Profil Anggota Keluarga</title>
+
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+
+    body {
+      margin: 0;
+      font-family: Georgia, serif;
+      background: #f5f0e5;
+      color: #263d32;
+    }
+
+    header {
+      background: #173c2d;
+      color: #f7e8bd;
+      text-align: center;
+      padding: 28px 15px;
+      border-bottom: 4px solid #c6a45c;
+    }
+
+    header h1 {
+      margin: 0;
+      font-size: 25px;
+    }
+
+    .container {
+      max-width: 850px;
+      margin: 35px auto;
+      padding: 0 18px;
+    }
+
+    .back-button {
+      display: inline-block;
+      background: #173c2d;
+      color: white;
+      padding: 10px 18px;
+      border-radius: 7px;
+      text-decoration: none;
+      margin-bottom: 20px;
+    }
+
+    .profile-card {
+      background: white;
+      border: 1px solid #d8c99e;
+      border-radius: 14px;
+      padding: 30px;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,.07);
+    }
+
+    .photo {
+      width: 190px;
+      height: 190px;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 5px solid #c6a45c;
+      background: #eee8d9;
+    }
+
+    .name {
+      font-size: 29px;
+      margin: 20px 0 8px;
+      color: #173c2d;
+    }
+
+    .info {
+      max-width: 600px;
+      margin: 28px auto 0;
+      text-align: left;
+    }
+
+    .info-row {
+      padding: 13px 5px;
+      border-bottom: 1px solid #e9e1d0;
+      line-height: 1.6;
+    }
+
+    .info-label {
+      font-weight: bold;
+      display: inline-block;
+      width: 145px;
+    }
+
+    .biography {
+      margin-top: 28px;
+      padding: 20px;
+      background: #f8f5ec;
+      border-radius: 10px;
+      text-align: left;
+      line-height: 1.8;
+    }
+
+    .biography h3 {
+      margin-top: 0;
+      color: #173c2d;
+    }
+
+    .message {
+      text-align: center;
+      padding: 35px 15px;
+      color: #755d32;
+    }
+
+    footer {
+      text-align: center;
+      padding: 25px;
+      color: #7a725f;
+      font-size: 13px;
+    }
+
+    @media (max-width: 600px) {
+      .profile-card {
+        padding: 20px 14px;
+      }
+
+      .photo {
+        width: 155px;
+        height: 155px;
+      }
+
+      .name {
+        font-size: 24px;
+      }
+
+      .info-label {
+        width: 125px;
+      }
+    }
+  </style>
+</head>
+
+<body>
+
+<header>
+  <h1>Profil Anggota Keluarga</h1>
+  <p>Dokumentasi dan Sejarah Keluarga</p>
+</header>
+
+<main class="container">
+  <a href="index.html" class="back-button">← Kembali ke Silsilah</a>
+
+  <div id="profileContent" class="message">
+    Memuat profil anggota...
+  </div>
+</main>
+
+<footer>
+  Silsilah Keluarga
+</footer>
+
+<script>
+  const SUPABASE_URL = "https://evwnlmpxwkpksqxjsgpn.supabase.co";
+  const SUPABASE_ANON_KEY = "sb_publishable_9JIaxDFOE_TQrIE5vWuvYg_vg_O5Zd2";
+
+  const supabaseClient = window.supabase.createClient(
+    SUPABASE_URL,
+    SUPABASE_ANON_KEY
+  );
+
+  const profileContent = document.getElementById("profileContent");
+
+  function formatDate(date) {
+    if (!date) return "-";
+
+    return new Date(date + "T00:00:00").toLocaleDateString("id-ID", {
+      day: "numeric",
+      month: "long",
+      year: "numeric"
+    });
+  }
+
+  async function loadProfile() {
+    const params = new URLSearchParams(window.location.search);
+    const memberId = params.get("id");
+
+    if (!memberId) {
+      profileContent.textContent = "Profil anggota tidak ditemukan.";
+      return;
+    }
+
+    const { data: member, error } = await supabaseClient
+      .from("family_members")
+      .select("*")
+      .eq("id", memberId)
+      .maybeSingle();
+
+    if (error || !member) {
+      profileContent.textContent = "Gagal memuat profil anggota.";
+      return;
+    }
+
+    const photo = document.createElement("img");
+    photo.className = "photo";
+    photo.alt = "Foto anggota keluarga";
+
+    if (member.photo_url) {
+      photo.src = member.photo_url;
+    } else {
+      photo.style.display = "none";
+    }
+
+    const name = document.createElement("h2");
+    name.className = "name";
+    name.textContent = member.full_name || "Tanpa Nama";
+
+    const gender = member.gender === "male" ? "Laki-laki" :
+      member.gender === "female" ? "Perempuan" : "Tidak diketahui";
+
+    const info = document.createElement("div");
+    info.className = "info";
+
+    const rows = [
+      ["Jenis Kelamin", gender],
+      ["Tanggal Lahir", formatDate(member.birth_date)],
+      ["Tanggal Wafat", formatDate(member.death_date)]
+    ];
+
+    rows.forEach(([label, value]) => {
+      const row = document.createElement("div");
+      row.className = "info-row";
+
+      const strong = document.createElement("span");
+      strong.className = "info-label";
+      strong.textContent = label;
+
+      const content = document.createElement("span");
+      content.textContent = value;
+
+      row.append(strong, content);
+      info.appendChild(row);
+    });
+
+    const biography = document.createElement("div");
+    biography.className = "biography";
+
+    const heading = document.createElement("h3");
+    heading.textContent = "Riwayat Singkat";
+
+    const description = document.createElement("p");
+    description.textContent = member.biography || "Belum ada biografi.";
+
+    biography.append(heading, description);
+
+    profileContent.className = "profile-card";
+    profileContent.innerHTML = "";
+    profileContent.append(photo, name, info, biography);
+  }
+
+  loadProfile();
+</script>
+
+</body>
+</html>
+
