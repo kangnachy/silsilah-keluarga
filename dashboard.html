@@ -368,24 +368,7 @@ data.forEach((member, index) => {
   });
 
   // Tombol edit dan hapus
-  const actionCell = document.createElement("td");
-
-  const editButton = document.createElement("button");
-  editButton.textContent = "Edit";
-  editButton.className = "small-button";
-  editButton.addEventListener("click", () => editMember(member));
-
-  const deleteButton = document.createElement("button");
-  deleteButton.textContent = "Hapus";
-  deleteButton.className = "danger small-button";
-  deleteButton.addEventListener("click", () => deleteMember(member));
-
-  actionCell.append(editButton, deleteButton);
-  tr.appendChild(actionCell);
-
-  memberList.appendChild(tr);
-});
-
+  
       const actionCell = document.createElement("td");
 
       const editButton = document.createElement("button");
