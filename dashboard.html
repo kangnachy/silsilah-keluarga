@@ -753,6 +753,70 @@ unionForm.addEventListener("submit", async function(event) {
   await loadUnions();
 });
 
+async function loadUnions() {
+  unionList.innerHTML =
+    '<tr><td colspan="6">Memuat data...</td></tr>';
+
+  const { data, error } = await supabaseClient
+    .from("family_unions")
+    .select(`
+      *,
+      partnerOne:family_members!family_unions_partner_one_id_fkey(full_name),
+      partnerTwo:family_members!family_unions_partner_two_id_fkey(full_name)
+    `)
+    .order("created_at", { ascending: false });
+
+  if (error) {
+    unionList.innerHTML =
+      '<tr><td colspan="6">Gagal memuat data.</td></tr>';
+    showMessage("Gagal memuat hubungan: " + error.message);
+    return;
+  }
+
+  if (data.length === 0) {
+    unionList.innerHTML =
+      '<tr><td colspan="6">Belum ada hubungan keluarga.</td></tr>';
+    return;
+  }
+
+  unionList.innerHTML = "";
+
+  data.forEach((union, index) => {
+    const tr = document.createElement("tr");
+
+    const values = [
+      index + 1,
+      union.partnerOne?.full_name || "-",
+      union.partnerTwo?.full_name || "-",
+      union.relationship_type,
+      union.start_date || "-"
+    ];
+
+    values.forEach(value => {
+      const td = document.createElement("td");
+      td.textContent = value;
+      tr.appendChild(td);
+    });
+
+    const actionCell = document.createElement("td");
+
+    const editButton = document.createElement("button");
+    editButton.textContent = "Edit";
+    editButton.className = "small-button";
+    editButton.addEventListener("click", () => editUnion(union));
+
+    const deleteButton = document.createElement("button");
+    deleteButton.textContent = "Hapus";
+    deleteButton.className = "danger small-button";
+    deleteButton.addEventListener("click", () => deleteUnion(union));
+
+    actionCell.append(editButton, deleteButton);
+    tr.appendChild(actionCell);
+
+    unionList.appendChild(tr);
+  });
+}
+
   async function startDashboard() {
   const allowed = await checkAdmin();
 
