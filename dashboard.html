@@ -696,11 +696,15 @@ async function loadPartnerOptions() {
   });
 }
   async function startDashboard() {
-    const allowed = await checkAdmin();
-    if (allowed) await loadMembers();
-  }
+  const allowed = await checkAdmin();
 
-  startDashboard();
+  if (allowed) {
+    await loadMembers();
+    await loadPartnerOptions();
+  }
+}
+
+startDashboard();
 </script>
 
 </body>
