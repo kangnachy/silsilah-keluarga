@@ -836,6 +836,32 @@ function editUnion(union) {
   });
 }
 
+async function deleteUnion(union) {
+  const confirmed = confirm(
+    "Yakin ingin menghapus hubungan antara " +
+    (union.partnerOne?.full_name || "Pasangan 1") +
+    " dan " +
+    (union.partnerTwo?.full_name || "Pasangan 2") +
+    "?"
+  );
+
+  if (!confirmed) return;
+
+  const { error } = await supabaseClient
+    .from("family_unions")
+    .delete()
+    .eq("id", union.id);
+
+  if (error) {
+    showMessage("Gagal menghapus hubungan: " + error.message);
+    return;
+  }
+
+  showMessage("Hubungan keluarga berhasil dihapus.", "success");
+
+  await loadUnions();
+}
+
   async function startDashboard() {
   const allowed = await checkAdmin();
 
