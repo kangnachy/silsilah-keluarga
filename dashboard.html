@@ -744,7 +744,7 @@ unionForm.addEventListener("submit", async function(event) {
   }
 
   showMessage("Hubungan keluarga berhasil disimpan.", "success");
-
+unionCancelButton.addEventListener("click", function() {
   unionForm.reset();
   editingUnionId = null;
   unionSubmitButton.textContent = "Simpan Hubungan";
