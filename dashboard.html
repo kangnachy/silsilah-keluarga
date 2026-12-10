@@ -326,7 +326,18 @@
   const message = document.getElementById("message");
   const memberList = document.getElementById("memberList");
   const memberForm = document.getElementById("memberForm");
+const unionForm = document.getElementById("unionForm");
+const partnerOne = document.getElementById("partnerOne");
+const partnerTwo = document.getElementById("partnerTwo");
+const relationshipType = document.getElementById("relationshipType");
+const unionStartDate = document.getElementById("unionStartDate");
+const unionEndDate = document.getElementById("unionEndDate");
+const unionNotes = document.getElementById("unionNotes");
+const unionList = document.getElementById("unionList");
+const unionSubmitButton = document.getElementById("unionSubmitButton");
+const unionCancelButton = document.getElementById("unionCancelButton");
 
+let editingUnionId = null;
   function showMessage(text, type = "error") {
     message.textContent = text;
     message.className = type;
