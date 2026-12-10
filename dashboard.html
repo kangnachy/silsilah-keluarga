@@ -695,6 +695,64 @@ async function loadPartnerOptions() {
     partnerTwo.appendChild(optionTwo);
   });
 }
+  
+unionForm.addEventListener("submit", async function(event) {
+  event.preventDefault();
+
+  const firstId = partnerOne.value;
+  const secondId = partnerTwo.value;
+
+  if (!firstId || !secondId) {
+    showMessage("Silakan pilih kedua anggota keluarga.");
+    return;
+  }
+
+  if (firstId === secondId) {
+    showMessage("Kedua pasangan harus merupakan orang yang berbeda.");
+    return;
+  }
+
+  const unionData = {
+    partner_one_id: firstId,
+    partner_two_id: secondId,
+    relationship_type: relationshipType.value,
+    start_date: unionStartDate.value || null,
+    end_date: unionEndDate.value || null,
+    notes: unionNotes.value.trim() || null
+  };
+
+  unionSubmitButton.disabled = true;
+
+  let result;
+
+  if (editingUnionId) {
+    result = await supabaseClient
+      .from("family_unions")
+      .update(unionData)
+      .eq("id", editingUnionId);
+  } else {
+    result = await supabaseClient
+      .from("family_unions")
+      .insert([unionData]);
+  }
+
+  unionSubmitButton.disabled = false;
+
+  if (result.error) {
+    showMessage("Gagal menyimpan hubungan: " + result.error.message);
+    return;
+  }
+
+  showMessage("Hubungan keluarga berhasil disimpan.", "success");
+
+  unionForm.reset();
+  editingUnionId = null;
+  unionSubmitButton.textContent = "Simpan Hubungan";
+  unionCancelButton.style.display = "none";
+
+  await loadUnions();
+});
+
   async function startDashboard() {
   const allowed = await checkAdmin();
 
