@@ -243,6 +243,69 @@
     </div>
   </section>
 
+<section class="card">
+  <h2>Data Pasangan dan Hubungan Keluarga</h2>
+  <p>Kelola hubungan antaranggota keluarga.</p>
+
+  <form id="unionForm">
+    <input type="hidden" id="unionId">
+
+    <label for="partnerOne">Pasangan Pertama</label>
+    <select id="partnerOne" required>
+      <option value="">Pilih anggota keluarga</option>
+    </select>
+
+    <label for="partnerTwo">Pasangan Kedua</label>
+    <select id="partnerTwo" required>
+      <option value="">Pilih anggota keluarga</option>
+    </select>
+
+    <label for="relationshipType">Status Hubungan</label>
+    <select id="relationshipType" required>
+      <option value="">Pilih status hubungan</option>
+      <option value="Menikah">Menikah</option>
+      <option value="Bercerai">Bercerai</option>
+      <option value="Berpisah">Berpisah</option>
+      <option value="Lainnya">Lainnya</option>
+    </select>
+
+    <label for="unionStartDate">Tanggal Mulai</label>
+    <input type="date" id="unionStartDate">
+
+    <label for="unionEndDate">Tanggal Berakhir</label>
+    <input type="date" id="unionEndDate">
+
+    <label for="unionNotes">Catatan</label>
+    <textarea id="unionNotes" rows="3"></textarea>
+
+    <button type="submit" id="unionSubmitButton">
+      Simpan Hubungan
+    </button>
+    <button type="button" id="unionCancelButton" style="display:none;">
+      Batal Edit
+    </button>
+  </form>
+
+  <h3>Daftar Hubungan Keluarga</h3>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>No.</th>
+          <th>Pasangan 1</th>
+          <th>Pasangan 2</th>
+          <th>Status</th>
+          <th>Tanggal</th>
+          <th>Aksi</th>
+        </tr>
+      </thead>
+      <tbody id="unionList">
+        <tr><td colspan="6">Memuat data...</td></tr>
+      </tbody>
+    </table>
+  </div>
+</section>
+
   <p><a href="index.html">← Kembali ke Beranda</a></p>
 
 </main>
