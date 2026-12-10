@@ -817,6 +817,25 @@ async function loadUnions() {
   });
 }
 
+function editUnion(union) {
+  editingUnionId = union.id;
+
+  partnerOne.value = union.partner_one_id;
+  partnerTwo.value = union.partner_two_id;
+  relationshipType.value = union.relationship_type;
+  unionStartDate.value = union.start_date || "";
+  unionEndDate.value = union.end_date || "";
+  unionNotes.value = union.notes || "";
+
+  unionSubmitButton.textContent = "Perbarui Hubungan";
+  unionCancelButton.style.display = "inline-block";
+
+  unionForm.scrollIntoView({
+    behavior: "smooth",
+    block: "center"
+  });
+}
+
   async function startDashboard() {
   const allowed = await checkAdmin();
 
