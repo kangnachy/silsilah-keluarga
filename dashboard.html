@@ -665,7 +665,36 @@ async function deleteMember(member) {
       window.location.href = "admin.html";
     }
   );
+async function loadPartnerOptions() {
+  const { data, error } = await supabaseClient
+    .from("family_members")
+    .select("id, full_name")
+    .order("full_name", { ascending: true });
 
+  if (error) {
+    showMessage("Gagal memuat pilihan anggota: " + error.message);
+    return;
+  }
+
+  partnerOne.innerHTML =
+    '<option value="">Pilih anggota keluarga</option>';
+
+  partnerTwo.innerHTML =
+    '<option value="">Pilih anggota keluarga</option>';
+
+  data.forEach(member => {
+    const optionOne = document.createElement("option");
+    optionOne.value = member.id;
+    optionOne.textContent = member.full_name;
+
+    const optionTwo = document.createElement("option");
+    optionTwo.value = member.id;
+    optionTwo.textContent = member.full_name;
+
+    partnerOne.appendChild(optionOne);
+    partnerTwo.appendChild(optionTwo);
+  });
+}
   async function startDashboard() {
     const allowed = await checkAdmin();
     if (allowed) await loadMembers();
